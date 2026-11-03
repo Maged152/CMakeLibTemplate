@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.22)
 project(CMakeLibTemplate VERSION 1.0.0 LANGUAGES CXX)
 
+List (APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(FetchDependencies)
+
 # used in tests and examples
 set(PARENT_PROJECT_NAME ${PROJECT_NAME})
 
