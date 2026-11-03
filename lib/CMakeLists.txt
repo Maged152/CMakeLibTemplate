@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.22)
-
 # Configuration
 set(version_config "${PROJECT_NAME}ConfigVersion.cmake")
 set(project_config "${PROJECT_NAME}Config.cmake")
@@ -8,18 +6,20 @@ set(namespace "qlm")
 set(INSTALL_INC_DIR "include")
 set(INSTALL_BIN_DIR "bin")
 set(INSTALL_LIB_DIR "lib")
-set(INSTALL_RUN_DIR "dll")
 set(INSTALL_CFG_DIR "cmake")
 
 # Source files
-file(GLOB_RECURSE SOURCES source/*.cpp)
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS source/*.cpp)
 
-# Create the static library
-add_library(${PROJECT_NAME} STATIC ${SOURCES})
+# Create the library (STATIC by default; use -DBUILD_SHARED_LIBS=ON for SHARED)
+if(BUILD_SHARED_LIBS)
+    add_library(${PROJECT_NAME} SHARED ${SOURCES})
+else()
+    add_library(${PROJECT_NAME} STATIC ${SOURCES})
+endif()
 
-set_target_properties(${PROJECT_NAME} PROPERTIES 
-                        CXX_STANDARD 20
-                        CXX_EXTENSIONS OFF)
+# Propagate the C++ standard requirement to consumers
+target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -33,7 +33,7 @@ install(TARGETS ${PROJECT_NAME}
     EXPORT "${TARGETS_EXPORT_NAME}"
     LIBRARY DESTINATION ${INSTALL_LIB_DIR}
     ARCHIVE DESTINATION ${INSTALL_LIB_DIR}
-    RUNTIME DESTINATION ${INSTALL_RUN_DIR}
+    RUNTIME DESTINATION ${INSTALL_BIN_DIR}
     INCLUDES DESTINATION ${INSTALL_INC_DIR}
 )
 
@@ -51,7 +51,7 @@ install(
 # Create the package configuration file
 include(CMakePackageConfigHelpers)
 configure_package_config_file(
-  "${CMAKE_SOURCE_DIR}/cmake/${project_config}.in"
+  "${PROJECT_SOURCE_DIR}/cmake/${project_config}.in"
   "${CMAKE_CURRENT_BINARY_DIR}/${project_config}"
   INSTALL_DESTINATION "${INSTALL_CFG_DIR}"
 )

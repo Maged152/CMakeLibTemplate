@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 project(CMakeLibTemplate VERSION 1.0.0 LANGUAGES CXX)
 
-List (APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(FetchDependencies)
 
 # used in tests and examples
@@ -12,9 +12,8 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
     include(CTest)
     option(CMakeLibTemplate_BUILD_TESTING "Enable testing" ON)
     option(CMakeLibTemplate_BUILD_EXAMPLES "Enable examples" ON)
+    option(CMakeLibTemplate_BUILD_DOC "Build documentations" ON)
 endif()
-
-option(CMakeLibTemplate_BUILD_DOC "Build documentations" ON)
 
 # Create the library
 add_subdirectory(lib)

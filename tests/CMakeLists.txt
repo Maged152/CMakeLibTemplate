@@ -1,5 +1,6 @@
-cmake_minimum_required(VERSION 3.22)
-
+# googletest is declared in cmake/FetchDependencies.cmake; it is only
+# fetched/built when this file is processed, so a lib-only build
+# never downloads it.
 FetchContent_MakeAvailable(googletest)
 include(GoogleTest)
 
@@ -16,9 +17,8 @@ foreach(TEST_SOURCE ${TEST_SOURCES})
     gtest_discover_tests(${TEST_NAME})
 
     add_custom_target(Test_${TEST_NAME}
-        COMMAND ${CMAKE_COMMAND} -E env
-                ${CMAKE_CURRENT_BINARY_DIR}/${TEST_NAME}
-        # DEPENDS ${TEST_NAME}
+        COMMAND $<TARGET_FILE:${TEST_NAME}>
+        DEPENDS ${TEST_NAME}
         COMMENT "Running ${TEST_NAME} test"
     )
 endforeach()
